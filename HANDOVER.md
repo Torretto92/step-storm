@@ -39,10 +39,10 @@ Last updated: 9 December 2026
 - **Suno/MP3 songs:** put files in `songs/`, list them in `songs/songs.json` as `{ "file": "name.mp3", "title": "...", "artist": "..." }`. They show in the list and are analysed on first play.
 
 ## Testing notes
+Phone sound confirmed working by Dominic (9 Dec 2026).
 Tested with headless Chromium + an autoplay bot (desktop, phone portrait and landscape): full combos, no console errors, ~60 fps.
 
 ## Open items
-- **Phone sound fix (silent switch / iOS unlock):** pushed, but Dominic hasn't confirmed it works on his phone yet.
 - **Suno songs:** none added yet.
 - **Classical arrangements:** written from memory. Later parts of Can-Can, Toccata, Flight of the Bumblebee, Rondo alla Turca and The Entertainer are loose arrangements.
 - **Ideas not built yet:** mods (mirror/hidden/sudden/boost), course/marathon mode, practice mode, XP and unlocks, daily challenge, stats page, 2-player, online leaderboard, step editor, battle mode vs CPU, dance mat/gamepad support, webcam dancing, story mode, workout mode, replays/ghost, live crowd, mashups, achievements, shareable score cards.
