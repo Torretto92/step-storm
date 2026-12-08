@@ -5,7 +5,8 @@ An arrow dance rhythm game for the computer, played with the keyboard.
 **Play:** open `index.html` in Chrome, Edge or Firefox (or use the GitHub Pages link).
 
 ## Controls
-- Arrow keys, or D F J K — hit the arrows as they reach the top
+- **Phone/tablet:** tap the four arrow lanes (hold your finger down for hold arrows). Swipe the song wheel, tap a song, tap DANCE. Pause button is top right. Best held upright.
+- **PC:** arrow keys, or D F J K — hit the arrows as they reach the top
 - Song list: ↑↓ song, ←→ difficulty, Enter to play, L to load your own music, Tab for options
 - Esc pauses during a song
 
