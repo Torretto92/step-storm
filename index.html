@@ -132,6 +132,125 @@ async function renderSong(song){
  const buf=new AudioBuffer({length:n,numberOfChannels:2,sampleRate:sr});buf.copyToChannel(L,0);buf.copyToChannel(R,1);return buf;
 }
 
+/* ================= PIANO PIECES (public-domain compositions, own arrangements) ================= */
+const NOTE_BASE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function nm2midi(s){const m=/^([A-G])(#|b)?(-?\d)$/.exec(s);if(!m)throw new Error('bad note '+s);return 12*(+m[3]+1)+NOTE_BASE[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);}
+function parseBar(str){const notes=[];let pos=0;
+ for(const tok of str.trim().split(/\s+/)){if(!tok)continue;const [p,l]=tok.split('/'),len=l?parseFloat(l):1;
+  if(p!=='r'){const ms=p.split('+').map(nm2midi),lo=Math.min(...ms);ms.forEach(m=>notes.push({step:pos,len,midi:m,low:m===lo}));}pos+=len;}
+ return{notes,steps:pos};}
+const PIECES={
+ furelise(){
+  const A=['E5 D#5 E5 B4 D5 C5','A4/2 r C4 E4 A4','B4/2 r E4 G#4 B4','C5/2 r E4 E5 D#5','E5 D#5 E5 B4 D5 C5','A4/2 r C4 E4 A4','B4/2 r E4 C5 B4'];
+  const AL=['r/6','A2 E3 A3 r/3','E2 E3 G#3 r/3','A2 E3 A3 r/3','r/6','A2 E3 A3 r/3','E2 E3 G#3 r/3'];
+  const B=['E5/3 G4 F5 E5','D5/3 F4 E5 D5','C5/3 E4 D5 C5','B4/2 r E4 E5 r','r E5 E6 r r D#5','E5 r r D#5 E5 D#5'];
+  const BL=['C3 G3 C4 r/3','G2 G3 B3 r/3','A2 E3 A3 r/3','E2 E3 G#3 r/3','r/6','r/6'];
+  const e1='A4/2 r/2 E5 D#5',e2='A4/2 r B4 C5 D5',ef='A4/6',am='A2 E3 A3 r/3';
+  return[{rh:['E5 D#5',...A,e1,...A,e2,...B,...A,e2,...B,...A,ef],lh:['r/2',...AL,am,...AL,am,...BL,...AL,am,...BL,...AL,am]}];
+ },
+ ode(){
+  const C={D:['D3','A3','A3+D4+F#4'],A:['A2','E3','A3+C#4+E4'],G:['G2','D3','G3+B3+D4']};
+  const q=c=>`${C[c][0]}/4 ${C[c][2]}/4 ${C[c][1]}/4 ${C[c][2]}/4`;
+  const e=c=>{const [r,f,ch]=C[c],t=ch.split('+');return `${r}/2 ${f}/2 ${t[1]}/2 ${f}/2 ${r}/2 ${f}/2 ${t[2]}/2 ${f}/2`;};
+  const m1='F#5/4 F#5/4 G5/4 A5/4',m2='A5/4 G5/4 F#5/4 E5/4',m3='D5/4 D5/4 E5/4 F#5/4';
+  const rh=[m1,m2,m3,'F#5/6 E5/2 E5/8',m1,m2,m3,'E5/6 D5/2 D5/8','E5/4 E5/4 F#5/4 D5/4','E5/4 F#5/2 G5/2 F#5/4 D5/4','E5/4 F#5/2 G5/2 F#5/4 E5/4','D5/4 E5/4 A4/8',m1,m2,m3,'E5/6 D5/2 D5/8'];
+  const ch=['D','A','D','A','D','A','D','D','A','D','G','A','D','A','D','D'];
+  return[{rh,lh:ch.map(q)},{rh,lh:ch.map(e)},{rh:['D5+F#5+A5/16'],lh:['D2+D3/16']}];
+ },
+ canon(){
+  const SC=[2,4,6,7,9,11,13],deg=m=>{const o=Math.floor(m/12),pc=m%12;let i=SC.indexOf(pc===1?13:pc);if(pc===1)return 7*(o-1)+6;return 7*o+i;},
+   d2m=d=>{const o=Math.floor(d/7),i=((d%7)+7)%7;return 12*o+SC[i];};
+  const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],m2n=m=>names[m%12]+(Math.floor(m/12)-1);
+  const CH=[['D3','D4','F#4','A4'],['A2','A3','C#4','E4'],['B2','B3','D4','F#4'],['F#2','F#3','A3','C#4'],['G2','G3','B3','D4'],['D2','D3','F#3','A3'],['G2','G3','B3','D4'],['A2','A3','C#4','E4']];
+  const v1=['F#5','E5','D5','C#5','B4','A4','B4','C#5'],v2=['D5','C#5','B4','A4','G4','F#4','G4','E4'];
+  const v3=['D5','F#5','A5','G5','F#5','D5','F#5','E5','D5','B4','D5','A5','G5','B5','A5','G5'];
+  const bars=f=>[0,1,2,3].map(b=>f(2*b)+' '+f(2*b+1));
+  const lhHalf=bars(i=>`${CH[i][0]}/8`),lhArp=bars(i=>`${CH[i][0]}/2 ${CH[i][2]}/2 ${CH[i][3]}/2 ${CH[i][2]}/2`);
+  const V1=bars(i=>`${v1[i]}/8`),V2=bars(i=>`${v2[i]}/8`),V3=bars(i=>`${v3[2*i]}/4 ${v3[2*i+1]}/4`);
+  const V4=bars(i=>{const d=deg(nm2midi(v1[i]));return [d,d-1,d-2,d-1].map(x=>m2n(d2m(x))+'/2').join(' ');});
+  const V5=bars(i=>{const d=deg(nm2midi(v2[i]));return [0,1,2,3,4,3,2,1].map(k=>m2n(d2m(d+k))).join(' ');});
+  return[{rh:['r/16','r/16','r/16','r/16'],lh:lhHalf},{rh:V1,lh:lhHalf},{rh:V2,lh:lhArp},{rh:V3,lh:lhArp},{rh:V4,lh:lhArp},{rh:V5,lh:lhArp},{rh:V4,lh:lhArp},{rh:V3,lh:lhArp},{rh:V1,lh:lhArp},{rh:['D5+F#5+A5+D6/16'],lh:['D2+D3+A3/16']}];
+ },
+ mountain(){
+  const T1=['B3/2 C#4/2 D4/2 E4/2 F#4/2 D4/2 F#4/4','E#4/2 C#4/2 E#4/4 E4/2 C4/2 E4/4','B3/2 C#4/2 D4/2 E4/2 F#4/2 D4/2 F#4/2 B4/2','A4/2 F#4/2 D4/2 F#4/2 A4/8'];
+  const T2=['F#4/2 G#4/2 A#4/2 B4/2 C#5/2 A#4/2 C#5/4','D5/2 A#4/2 D5/4 C#5/2 A#4/2 C#5/4','F#4/2 G#4/2 A#4/2 B4/2 C#5/2 A#4/2 C#5/4','D5/2 A#4/2 D5/4 C#5/8'];
+  const s=(a,b,c,d)=>`${a}/2 r/2 ${b}/2 r/2 ${c}/2 r/2 ${d}/2 r/2`;
+  const L1=[s('B2','F#2','B2','F#2'),s('C#3','G#2','C3','G2'),s('B2','F#2','B2','F#2'),s('D3','A2','F#2','F#2')];
+  const L2=[s('F#2','C#3','F#2','C#3'),s('B2','F#2','F#2','C#3'),s('F#2','C#3','F#2','C#3'),s('B2','F#2','F#2','F#2')];
+  const rh=[...T1,...T2,...T1],lh=[...L1,...L2,...L1];
+  return[{rh,lh},{rh,lh,tr:12},{rh,lh,sc:0.5},{rh,lh,sc:0.5,tr:12},{rh:['B4+D5+F#5+B5/4 r/4 B4+D5+F#5+B5/4 r/4','B4+D5+F#5+B5/16'],lh:['B1+B2/4 r/4 B1+B2/4 r/4','B1+B2/16']}];
+ },
+ entertainer(){
+  const intro=['D6 E6 C6 A5/2 B5 G5/2','D5 E5 C5 A4/2 B4 G4/2','D4 E4 C4 A3/2 B3 A3 G#3','G3/4 r/2 D5 D#5'];
+  const introL=['D5 E5 C5 A4/2 B4 G4/2','D4 E4 C4 A3/2 B3 G3/2','D3 E3 C3 A2/2 B2 A2 G#2','G2/4 r/4'];
+  const m1='E5 C6/2 E5 C6/2 E5 C6';
+  const main=end=>[m1,'C6/5 C6 D6 D#6','E6 C6 D6 E6/2 B5 D6/2','C6/6 D5 D#5',m1,'C6/5 A5 G5 F#5','A5 C6 E6/2 D6 C6 A5 D6','D6/6 D5 D#5',m1,'C6/5 C6 D6 D#6','E6 C6 D6 E6/2 B5 D6/2','C6/6 D5 D#5',m1,'C6/5 C6 D6 E6','C6 D6 E6/2 C6 D6 C6/2',end];
+  const C={C:['C3','G2','E3+G3+C4'],G7:['G2','D3','F3+G3+B3'],D7:['D3','A2','F#3+A3+C4'],G:['G2','D3','G3+B3+D4']};
+  const op=c=>`${C[c][0]}/2 ${C[c][2]}/2 ${C[c][1]}/2 ${C[c][2]}/2`;
+  const mainL=['C','C','G7','C','C','C','D7','G','C','C','G7','C','C','C','G7','C'].map(op);
+  return[{rh:intro,lh:introL},{rh:main('C6/6 D5 D#5'),lh:mainL},{rh:main('C6/8'),lh:mainL},{rh:intro,lh:introL},{rh:main('C6/8'),lh:[...mainL.slice(0,15),'C2+C3/8']}];
+ },
+ turca(){
+  const am='A3/2 C4+E4/2 C4+E4/2 C4+E4/2',em='E3/2 G#3+D4/2 G#3+D4/2 G#3+D4/2';
+  const A=['C5/2 r/2 D5 C5 B4 C5','E5/2 r/2 F5 E5 D#5 E5','B5 A5 G#5 A5 B5 A5 G#5 A5','C6/4 A5/2 C6/2','B5/2 A5/2 G#5/2 A5/2','E5/2 F5/2 D5/2 C5/2','B4/2 A4 B4 C5/2 B4/2'];
+  const AL=[am,am,am,am,em,am,em];
+  const R=['A4/2 B4/2 C#5/4','A4/2 B4/2 C#5/4','B4 A4 G#4 F#4 G#4/2 A4/2','B4/2 G#4/2 E4/4','A4/2 B4/2 C#5/4','A4/2 B4/2 C#5/4','B4 A4 G#4 F#4 G#4/2 B4/2'];
+  const oa='A2 A3 A2 A3 A2 A3 A2 A3',oe='E2 E3 E2 E3 E2 E3 E2 E3',RL=[oa,oa,oe,oe,oa,oa,oe];
+  const pick='B4 A4 G#4 A4',again='A4/4 B4 A4 G#4 A4';
+  return[{rh:[pick,...A,again,...A,'A4/8'],lh:['r/4',...AL,am,...AL,am]},
+   {rh:[...R,'A4/8',...R],lh:[...RL,oa,...RL],tr:12},{rh:[again],lh:[oa]},
+   {rh:[...A,again,...A,'A4/8'],lh:[...AL,am,...AL,am]},
+   {rh:R,lh:RL,tr:12},{rh:['A5+C#6+E6/2 r/2 A5+C#6+E6/2 r/2','A4+C#5+E5+A5/8'],lh:['A2+A3/2 r/2 A2+A3/2 r/2','A1+A2/8']}];
+ },
+};
+function composePiano(song){
+ const segs=PIECES[song.piece]();let pos=0;const ev=[];
+ for(const sg of segs){const sc=sg.sc||1,tr=sg.tr||0;if(sg.rh.length!==sg.lh.length)throw new Error(song.piece+' bar count');
+  for(let b=0;b<sg.rh.length;b++){const r=parseBar(sg.rh[b]),l=parseBar(sg.lh[b]);
+   if(Math.abs(r.steps-l.steps)>1e-6)throw new Error(`${song.piece} bar ${b}: ${r.steps} vs ${l.steps}`);
+   for(const n of r.notes)ev.push({hand:'r',beat:(pos+n.step*sc)/4,len:n.len*sc/4,midi:n.midi+tr});
+   for(const n of l.notes)ev.push({hand:'l',beat:(pos+n.step*sc)/4,len:n.len*sc/4,midi:n.midi,low:n.low});
+   pos+=r.steps*sc;}}
+ song.events=ev;song.offset0=0.15;song.duration=song.offset0+pos/4*60/song.bpm+3;
+ const map=new Map();
+ for(const e of ev){const q=Math.round(e.beat*4);let c=map.get(q);if(!c){c={beat:q/4,strength:0,sum:0,midi:null,len:0,rm:-1};map.set(q,c);}
+  const s=e.hand==='r'?0.85:(e.low?0.4:0.2);c.sum+=s;if(s>c.strength)c.strength=s;
+  if(e.hand==='r'&&e.midi>c.rm){c.rm=e.midi;c.midi=e.midi;c.len=Math.max(c.len,e.len);}}
+ song.cands=[...map.values()].map(c=>({beat:c.beat,strength:c.strength+0.05*(c.sum-c.strength),midi:c.midi,len:c.len})).sort((a,b)=>a.beat-b.beat);
+}
+async function renderPiano(song){
+ const sr=44100,spb=60/song.bpm,n=Math.ceil(song.duration*sr),L=new Float32Array(n),R=new Float32Array(n),rnd=mulberry(song.seed+5);
+ let cnt=0;
+ for(const e of song.events){
+  const f=440*Math.pow(2,(e.midi-69)/12),i0=Math.round((song.offset0+e.beat*spb)*sr),vel=e.hand==='r'?0.5:(e.low?0.36:0.26);
+  const tau=Math.max(0.35,Math.min(7,3.2*Math.pow(2,-(e.midi-48)/18))),hold=e.len*spb+0.04,len=Math.floor(Math.min(hold+0.4,tau*4+0.1)*sr),relS=Math.floor(hold*sr),rel=Math.exp(-1/(sr*0.09));
+  const pan=Math.max(-0.55,Math.min(0.55,(e.midi-62)/44)),K=e.midi>84?4:e.midi>72?6:8,buf=new Float32Array(len);
+  for(let k=1;k<=K;k++){const fk=f*k*Math.sqrt(1+0.0004*k*k);if(fk>15000)break;const w=2*Math.PI*fk/sr,c=Math.cos(w),s=Math.sin(w);
+   let x=1,y=0,a=vel*Math.pow(k,-1.15)*(k===1?1:0.75);const d=Math.exp(-1/(sr*tau/(1+0.45*(k-1)))),d2=Math.exp(-1/(sr*tau*0.12));let fast=0.6;
+   for(let j=0;j<len;j++){const nx=x*c-y*s;y=x*s+y*c;x=nx;buf[j]+=y*a*(0.45+fast);a*=d;fast*=d2;if(j>=relS)a*=rel;}}
+  let lp=0;const hn=Math.floor(0.006*sr);
+  for(let j=0;j<len;j++){let v=buf[j];if(j<hn){lp+=0.3*((rnd()*2-1)-lp);v+=lp*vel*0.25*(1-j/hn);}if(j<90)v*=j/90;const k=i0+j;if(k<n){L[k]+=v*(1-pan);R[k]+=v*(1+pan);}}
+  if(++cnt%60===0)await sleep(0);
+ }
+ const cd=[1557,1617,1491,1422],cb=cd.map(d=>new Float32Array(d)),ci=[0,0,0,0],cf=[0,0,0,0],ad=[225,556],ab=ad.map(d=>new Float32Array(d)),ai=[0,0];
+ for(let i=0;i<n;i++){const inp=(L[i]+R[i])*0.15;let o=0;for(let k=0;k<4;k++){const b=cb[k],y=b[ci[k]];cf[k]=y*0.8+cf[k]*0.2;b[ci[k]]=inp+cf[k]*0.8;ci[k]=(ci[k]+1)%b.length;o+=y;}
+  for(let k=0;k<2;k++){const b=ab[k],bv=b[ai[k]],y=-o+bv;b[ai[k]]=o+bv*0.5;ai[k]=(ai[k]+1)%b.length;o=y;}
+  L[i]+=o*0.5;R[i]+=o*0.5;}
+ let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));
+ const gn=1.15/Math.max(pk,1e-6),kk=Math.tanh(1.15);for(let i=0;i<n;i++){L[i]=Math.tanh(L[i]*gn)/kk*0.9;R[i]=Math.tanh(R[i]*gn)/kk*0.9;}
+ let q=0;for(let i=0;i<n;i+=4)q+=L[i]*L[i];const rm=Math.sqrt(q/(n/4)),sc2=Math.min(1,0.2/Math.max(rm,1e-6));if(sc2<1)for(let i=0;i<n;i++){L[i]*=sc2;R[i]*=sc2;}
+ const out=new AudioBuffer({length:n,numberOfChannels:2,sampleRate:sr});out.copyToChannel(L,0);out.copyToChannel(R,1);return out;
+}
+const PIANO_SONGS=[
+ {id:'p-ode',piece:'ode',title:'Ode to Joy',artist:'Beethoven · piano',bpm:116,seed:61,color:'#9be7ff'},
+ {id:'p-elise',piece:'furelise',title:'Für Elise',artist:'Beethoven · piano',bpm:72,seed:67,color:'#ffd6f0'},
+ {id:'p-canon',piece:'canon',title:'Canon in D',artist:'Pachelbel · piano',bpm:100,seed:71,color:'#c8ffb0'},
+ {id:'p-ent',piece:'entertainer',title:'The Entertainer',artist:'Scott Joplin · piano',bpm:80,seed:73,color:'#ffe7a0'},
+ {id:'p-mtn',piece:'mountain',title:'Hall of the Mountain King',artist:'Grieg · piano',bpm:120,seed:79,color:'#ff9f7f'},
+ {id:'p-turca',piece:'turca',title:'Rondo alla Turca',artist:'Mozart · piano',bpm:132,seed:83,color:'#d0b0ff'},
+];
+SONGS.push(...PIANO_SONGS);
+
 /* ================= CHARTS ================= */
 const DIFFS=[
  {name:'EASY',color:'#3bd16f',density:0.5,grids:[1],minGap:1,jump:0,hold:0.2,holdGap:2},
@@ -446,7 +565,7 @@ function loop(){requestAnimationFrame(loop);const p=performance.now();T+=Math.mi
   else if(state==='play'||state==='pause')drawGame();else if(state==='results')drawResults();else if(state==='analyzing')drawAnalyzing();else if(state==='error')drawError();}
  catch(err){console.error(err);}}
 requestAnimationFrame(loop);cv.focus();
-(async()=>{for(const s of SONGS){compose(s);try{s.buffer=await renderSong(s);}catch(e){console.error(e);}makeCharts(s);loadDone++;await sleep(10);}})();
+(async()=>{for(const s of SONGS){try{if(s.piece){composePiano(s);s.buffer=await renderPiano(s);}else{compose(s);s.buffer=await renderSong(s);}}catch(e){console.error(e);}if(s.cands)makeCharts(s);loadDone++;await sleep(10);}})();
 }
 </script>
 </body>

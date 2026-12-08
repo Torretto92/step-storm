@@ -10,7 +10,8 @@ An arrow dance rhythm game for the computer, played with the keyboard.
 - Esc pauses during a song
 
 ## Features
-- 6 original DDR-style songs (trance, eurobeat, happy hardcore), each with Easy / Normal / Hard / Expert steps
+- 6 original DDR-style songs (trance, eurobeat, happy hardcore)
+- 6 classical piano pieces: Ode to Joy, Für Elise, Canon in D, The Entertainer, Hall of the Mountain King, Rondo alla Turca, each with Easy / Normal / Hard / Expert steps
 - Flawless / Perfect / Great / Good / Miss timing, combos, life bar, hold arrows, AAA–E grades
 - Load your own MP3/WAV/OGG/M4A — the game finds the beat and writes steps for you
 - Song pack folder: drop MP3s in `songs/` and list them in `songs/songs.json` (see songs/README.md)
