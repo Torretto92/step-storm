@@ -15,8 +15,9 @@ An arrow dance rhythm game for the computer, played with the keyboard.
 - Animated dancer (Neo, Rose or Bolt) whose moves grow with your combo
 - Fever mode at 100 combo, screen effects, song wheel, menu sounds and transitions
 - Arrow skins (Classic, Lane colours, Neon, Chrome, Pastel) and colour themes in Options
-- 6 original DDR-style songs (trance, eurobeat, happy hardcore)
-- 6 classical piano pieces: Ode to Joy, Für Elise, Canon in D, The Entertainer, Hall of the Mountain King, Rondo alla Turca, each with Easy / Normal / Hard / Expert steps
+- 13 original DDR-style songs (trance, eurobeat, happy hardcore, drum & bass, chiptune), up to a 200 BPM boss song
+- 12 classical piano pieces: Ode to Joy, Für Elise, Canon in D, The Entertainer, Hall of the Mountain King, Rondo alla Turca, Jingle Bells, Minuet in G, Can-Can, Morning Mood, Toccata in D Minor, Flight of the Bumblebee
+- 5 difficulties: Easy, Normal, Hard, Expert, Challenge (levels up to 20), each with Easy / Normal / Hard / Expert steps
 - Flawless / Perfect / Great / Good / Miss timing, combos, life bar, hold arrows, AAA–E grades
 - Load your own MP3/WAV/OGG/M4A — the game finds the beat and writes steps for you
 - Song pack folder: drop MP3s in `songs/` and list them in `songs/songs.json` (see songs/README.md)
