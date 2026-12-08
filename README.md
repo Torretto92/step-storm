@@ -11,6 +11,8 @@ An arrow dance rhythm game for the computer, played with the keyboard.
 - Esc pauses during a song
 
 ## Features
+- 3D tilted track, camera moves on choruses, beat-reactive stages, neon glow (auto-off on slow devices)
+- Dancers with outfits and faces, themed hit effects, animated covers, text pops, podium results with confetti, animated title
 - Themed dance stages per song (city, sunset, sakura, concert hall, cave, space, arcade) with spotlights, lasers and a lit dance floor
 - Animated dancer (Neo, Rose or Bolt) whose moves grow with your combo
 - Fever mode at 100 combo, screen effects, song wheel, menu sounds and transitions
